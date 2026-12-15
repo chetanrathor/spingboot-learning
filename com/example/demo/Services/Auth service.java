@@ -60,8 +60,11 @@ public class AuthService {
     }
 
     // Login
-    public AuthResponse login(LoginRequest request) {
+    
+}
+public AuthResponse login(LoginRequest request) {
 
+    try {
         Authentication authentication =
                 authenticationManager.authenticate(
                         new UsernamePasswordAuthenticationToken(
@@ -75,5 +78,13 @@ public class AuthService {
         String token = jwtService.generateToken(user);
 
         return new AuthResponse(token, "Bearer");
+
+    } catch (org.springframework.security.core.AuthenticationException ex) {
+
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid email or password"
+        );
     }
 }
+
