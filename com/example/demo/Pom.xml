@@ -23,6 +23,19 @@
         <artifactId>postgresql</artifactId>
         <scope>runtime</scope>
     </dependency>
+    
+<!-- Flyway Core -->
+<dependency>
+    <groupId>org.flywaydb</groupId>
+    <artifactId>flyway-core</artifactId>
+</dependency>
+
+<!-- Flyway PostgreSQL Support -->
+<dependency>
+    <groupId>org.flywaydb</groupId>
+    <artifactId>flyway-database-postgresql</artifactId>
+</dependency>
+    
 
 </dependencies>
 
