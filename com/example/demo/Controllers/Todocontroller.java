@@ -1,7 +1,10 @@
 
 package com.example.demo;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -14,44 +17,48 @@ public class TodoController {
         this.todoService = todoService;
     }
 
-    // Create Todo
     @PostMapping
-    public Todo addTodo(@RequestBody Todo todo) {
-        return todoService.addTodo(todo.getTitle());
+    public ResponseEntity<Todo> addTodo(@RequestBody Todo todo) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(todoService.addTodo(todo.getTitle()));
     }
 
-    // Get All Todos
     @GetMapping
-    public List<Todo> getAllTodos() {
-        return todoService.getAllTodos();
+    public ResponseEntity<List<Todo>> getAllTodos() {
+        return ResponseEntity.ok(todoService.getAllTodos());
     }
 
-    // Get Todo By ID
     @GetMapping("/{id}")
-    public Todo getTodoById(@PathVariable Long id) {
-        return todoService.getTodoById(id);
+    public ResponseEntity<Todo> getTodoById(@PathVariable Long id) {
+        return todoService.getTodoById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
-    // Update Todo
     @PutMapping("/{id}")
-    public Todo updateTodo(
+    public ResponseEntity<Todo> updateTodo(
             @PathVariable Long id,
             @RequestBody Todo todo) {
-        return todoService.updateTodo(id, todo.getTitle());
+
+        return todoService.updateTodo(id, todo.getTitle())
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
-    // Complete Todo
     @PatchMapping("/{id}/complete")
-    public Todo completeTodo(@PathVariable Long id) {
-        return todoService.completeTodo(id);
+    public ResponseEntity<Todo> completeTodo(@PathVariable Long id) {
+        return todoService.completeTodo(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
-    // Delete Todo
     @DeleteMapping("/{id}")
-    public String deleteTodo(@PathVariable Long id) {
-        boolean deleted = todoService.deleteTodo(id);
+    public ResponseEntity<Void> deleteTodo(@PathVariable Long id) {
 
-        return deleted ? "Todo deleted successfully"
-                       : "Todo not found";
+        if (todoService.deleteTodo(id)) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.notFound().build();
     }
 }
