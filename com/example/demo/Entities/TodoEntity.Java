@@ -1,15 +1,26 @@
 
-
 package com.example.demo;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "todos")
 public class Todo {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false)
     private String title;
+
     private boolean completed;
 
-    public Todo(Long id, String title, boolean completed) {
-        this.id = id;
+    // Required by Hibernate
+    public Todo() {
+    }
+
+    public Todo(String title, boolean completed) {
         this.title = title;
         this.completed = completed;
     }
