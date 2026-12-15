@@ -1,7 +1,13 @@
 
-package com.example.demo;
+package com.example.demo.service;
+
+import com.example.demo.dto.TodoRequest;
+import com.example.demo.dto.TodoResponse;
+import com.example.demo.entity.Todo;
+import com.example.demo.repository.TodoRepository;
 
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -14,37 +20,61 @@ public class TodoService {
         this.todoRepository = todoRepository;
     }
 
+    // Entity to DTO conversion
+    private TodoResponse mapToResponse(Todo todo) {
+        return new TodoResponse(
+                todo.getId(),
+                todo.getTitle(),
+                todo.isCompleted()
+        );
+    }
+
     // Create Todo
-    public Todo addTodo(String title) {
-        Todo todo = new Todo(title, false);
-        return todoRepository.save(todo);
+    public TodoResponse addTodo(TodoRequest request) {
+        Todo todo = new Todo(request.getTitle(), false);
+
+        Todo savedTodo = todoRepository.save(todo);
+
+        return mapToResponse(savedTodo);
     }
 
     // Get All Todos
-    public List<Todo> getAllTodos() {
-        return todoRepository.findAll();
+    public List<TodoResponse> getAllTodos() {
+        return todoRepository.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
     // Get Todo By ID
-    public Optional<Todo> getTodoById(Long id) {
-        return todoRepository.findById(id);
+    public Optional<TodoResponse> getTodoById(Long id) {
+        return todoRepository.findById(id)
+                .map(this::mapToResponse);
     }
 
     // Update Todo
-    public Optional<Todo> updateTodo(Long id, String title) {
+    public Optional<TodoResponse> updateTodo(
+            Long id, TodoRequest request) {
+
         return todoRepository.findById(id)
                 .map(todo -> {
-                    todo.setTitle(title);
-                    return todoRepository.save(todo);
+                    todo.setTitle(request.getTitle());
+
+                    Todo updatedTodo = todoRepository.save(todo);
+
+                    return mapToResponse(updatedTodo);
                 });
     }
 
     // Complete Todo
-    public Optional<Todo> completeTodo(Long id) {
+    public Optional<TodoResponse> completeTodo(Long id) {
         return todoRepository.findById(id)
                 .map(todo -> {
                     todo.setCompleted(true);
-                    return todoRepository.save(todo);
+
+                    Todo updatedTodo = todoRepository.save(todo);
+
+                    return mapToResponse(updatedTodo);
                 });
     }
 
