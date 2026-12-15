@@ -2,53 +2,59 @@
 package com.example.demo;
 
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TodoService {
 
-    private final List<Todo> todos = new ArrayList<>();
-    private Long nextId = 1L;
+    private final TodoRepository todoRepository;
 
+    public TodoService(TodoRepository todoRepository) {
+        this.todoRepository = todoRepository;
+    }
+
+    // Create Todo
     public Todo addTodo(String title) {
-        Todo todo = new Todo(nextId++, title, false);
-        todos.add(todo);
-        return todo;
+        Todo todo = new Todo(title, false);
+        return todoRepository.save(todo);
     }
 
+    // Get All Todos
     public List<Todo> getAllTodos() {
-        return todos;
+        return todoRepository.findAll();
     }
 
-    public Todo getTodoById(Long id) {
-        return todos.stream()
-                .filter(todo -> todo.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+    // Get Todo By ID
+    public Optional<Todo> getTodoById(Long id) {
+        return todoRepository.findById(id);
     }
 
-    public Todo updateTodo(Long id, String title) {
-        Todo todo = getTodoById(id);
-
-        if (todo != null) {
-            todo.setTitle(title);
-        }
-
-        return todo;
+    // Update Todo
+    public Optional<Todo> updateTodo(Long id, String title) {
+        return todoRepository.findById(id)
+                .map(todo -> {
+                    todo.setTitle(title);
+                    return todoRepository.save(todo);
+                });
     }
 
-    public Todo completeTodo(Long id) {
-        Todo todo = getTodoById(id);
-
-        if (todo != null) {
-            todo.setCompleted(true);
-        }
-
-        return todo;
+    // Complete Todo
+    public Optional<Todo> completeTodo(Long id) {
+        return todoRepository.findById(id)
+                .map(todo -> {
+                    todo.setCompleted(true);
+                    return todoRepository.save(todo);
+                });
     }
 
+    // Delete Todo
     public boolean deleteTodo(Long id) {
-        return todos.removeIf(todo -> todo.getId().equals(id));
+        if (!todoRepository.existsById(id)) {
+            return false;
+        }
+
+        todoRepository.deleteById(id);
+        return true;
     }
 }
