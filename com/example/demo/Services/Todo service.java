@@ -6,6 +6,8 @@ import com.example.demo.dto.TodoResponse;
 import com.example.demo.entity.Todo;
 import com.example.demo.repository.TodoRepository;
 
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,7 +22,6 @@ public class TodoService {
         this.todoRepository = todoRepository;
     }
 
-    // Entity to DTO conversion
     private TodoResponse mapToResponse(Todo todo) {
         return new TodoResponse(
                 todo.getId(),
@@ -30,16 +31,24 @@ public class TodoService {
     }
 
     // Create Todo
+    @CacheEvict(
+        cacheNames = {"todos", "todoById"},
+        allEntries = true
+    )
     public TodoResponse addTodo(TodoRequest request) {
+
         Todo todo = new Todo(request.getTitle(), false);
 
-        Todo savedTodo = todoRepository.save(todo);
-
-        return mapToResponse(savedTodo);
+        return mapToResponse(todoRepository.save(todo));
     }
 
     // Get All Todos
+    @Cacheable(
+        cacheNames = "todos",
+        key = "'all'"
+    )
     public List<TodoResponse> getAllTodos() {
+
         return todoRepository.findAll()
                 .stream()
                 .map(this::mapToResponse)
@@ -47,12 +56,21 @@ public class TodoService {
     }
 
     // Get Todo By ID
+    @Cacheable(
+        cacheNames = "todoById",
+        key = "#id"
+    )
     public Optional<TodoResponse> getTodoById(Long id) {
+
         return todoRepository.findById(id)
                 .map(this::mapToResponse);
     }
 
     // Update Todo
+    @CacheEvict(
+        cacheNames = {"todos", "todoById"},
+        allEntries = true
+    )
     public Optional<TodoResponse> updateTodo(
             Long id, TodoRequest request) {
 
@@ -60,26 +78,36 @@ public class TodoService {
                 .map(todo -> {
                     todo.setTitle(request.getTitle());
 
-                    Todo updatedTodo = todoRepository.save(todo);
-
-                    return mapToResponse(updatedTodo);
+                    return mapToResponse(
+                        todoRepository.save(todo)
+                    );
                 });
     }
 
     // Complete Todo
+    @CacheEvict(
+        cacheNames = {"todos", "todoById"},
+        allEntries = true
+    )
     public Optional<TodoResponse> completeTodo(Long id) {
+
         return todoRepository.findById(id)
                 .map(todo -> {
                     todo.setCompleted(true);
 
-                    Todo updatedTodo = todoRepository.save(todo);
-
-                    return mapToResponse(updatedTodo);
+                    return mapToResponse(
+                        todoRepository.save(todo)
+                    );
                 });
     }
 
     // Delete Todo
+    @CacheEvict(
+        cacheNames = {"todos", "todoById"},
+        allEntries = true
+    )
     public boolean deleteTodo(Long id) {
+
         if (!todoRepository.existsById(id)) {
             return false;
         }
