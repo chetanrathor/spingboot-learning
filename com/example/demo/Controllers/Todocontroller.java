@@ -9,6 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import org.springframework.http.MediaType;
+import java.util.List;
+
 import java.util.List;
 
 @RestController
@@ -72,4 +76,44 @@ public class TodoController {
 
         return ResponseEntity.notFound().build();
     }
+
+    
+@GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+public SseEmitter streamTodos() {
+
+    logger.info("New Todo streaming connection established");
+
+    SseEmitter emitter = new SseEmitter(0L);
+
+    try {
+        List<TodoResponse> todos = todoService.getAllTodos();
+
+        emitter.send(
+                SseEmitter.event()
+                        .name("TODOS_INITIAL")
+                        .data(ApiResponse.success(
+                                "Initial todos fetched successfully",
+                                todos
+                        ))
+        );
+
+    } catch (Exception exception) {
+
+        logger.error("Error while streaming initial todos", exception);
+
+        emitter.completeWithError(exception);
+    }
+
+    emitter.onCompletion(() ->
+            logger.info("Todo streaming connection completed")
+    );
+
+    emitter.onTimeout(() -> {
+        logger.warn("Todo streaming connection timed out");
+        emitter.complete();
+    });
+
+    return emitter;
+}
+
 }
